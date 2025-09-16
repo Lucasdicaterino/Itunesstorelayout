@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Philip Skou</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<style>
+  :root{
+    --bg:#e9edf3; --chrome1:#f7f8fa; --chrome2:#e3e6eb; --stroke:#d6d9df;
+    --text:#1b1f27; --muted:#6c727f; --accent:#3b83f6;
+    --card-w:420px; --card-h:280px; --radius:16px; --sidebar-w:260px;
+  }ø
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--text);background:var(--bg);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;}
+  a{color:inherit;text-decoration:none}
+
+  /* LAYOUT */
+  .app{display:flex; gap:20px; padding:20px clamp(10px,3vw,28px)}
+  .sidebar{
+    width:var(--sidebar-w); flex:0 0 var(--sidebar-w);
+    position:sticky; top:14px; align-self:flex-start;
+    border:1px solid var(--stroke); border-radius:12px;
+    background:linear-gradient(var(--chrome1),var(--chrome2));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 24px rgba(0,0,0,.08);
+    padding:10px;
+  }
+  .sb-header{display:flex; align-items:center; gap:8px; padding:10px; margin-bottom:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+  .dot.red{background:#ff5f57}.dot.yellow{background:#febc2e}.dot.green{background:#28c840}
+  .brand{font-weight:800}
+  .sb-group{margin:10px 0 6px 0; padding:8px 10px; color:#475062; font-size:12px; letter-spacing:.08em; text-transform:uppercase}
+  .sb-list{margin:0; padding:0 6px 8px 6px; list-style:none}
+  .sb-item{display:flex; align-items:center; gap:10px; padding:8px 10px; margin:2px 0; border-radius:8px; cursor:pointer;}
+  .sb-item:hover{background:rgba(255,255,255,.7)}
+  .sb-item.active{background:#eaf1ff; outline:1px solid #d7e4ff; color:#1b366a}
+  .sb-bullet{width:16px; height:16px; border-radius:4px; background:linear-gradient(#ffffff,#e6ebf3); border:1px solid var(--stroke); box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+
+  .main{flex:1; min-width:0}
+
+  /* ===== iTunes topbar (sticky) ===== */
+  /* TOPBAR – lidt højere og centrerer indhold lodret */
+.itunes-bar{
+     position:sticky; top:14px; align-self:flex-start; z-index: 1000;
+  height: 74px;                 /* ↑ fra 60px */
+  padding: 8px 12px;            /* lidt mere luft */
+  margin-bottom: 18px;
+  border-radius: 12px; border: 1px solid #cfd3d9;
+  background: linear-gradient(#e8eaee, #cfd3d9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(0,0,0,.08);
+  display: flex; align-items: center; justify-content: space-between;
+  overflow: hidden;             /* beskytter mod overløb */
+}
+
+/* Venstre kolonne uændret */
+.ib-left{display:flex; flex-direction:column; gap:6px; align-items:flex-start}
+.win-dots{display:flex; gap:6px}
+.win-dots .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.transport{display:flex; gap:8px}
+.tb-btn{
+  width:24px;height:24px;border-radius:50%; border:1px solid #b4bbc5;
+  background:linear-gradient(#fff,#dfe4ea); box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
+  color:#3c4654; font-weight:700; display:grid; place-items:center; cursor:pointer;
+}
+
+/* MIDTEN – altid fuldt synlig, mere aflang */
+.nowplaying{
+  position: absolute;
+  left: 50%;
+  top: 50%;                     /* centrér lodret */
+  transform: translate(-50%, -50%);
+}
+.np-pill{
+  min-width: 340px;             /* mere aflang */
+  max-width: min(520px, calc(100vw - 420px));
+  padding: 6px 14px;            /* lidt lavere, mere bred */
+  border-radius: 12px;
+  border: 1px solid #c9cdb6;
+  background: linear-gradient(#f6f8e9, #dde6c9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+  text-align: center;
+}
+.np-artist{font-size:12px; font-weight:700; color:#2d3240; line-height:1.15}
+.np-song{font-size:12px; color:#566172; margin-top:2px; line-height:1.15}
+
+/* progress lidt tyndere for at spare højde */
+.np-progress{
+  display:grid; grid-template-columns:auto 1fr auto;
+  gap:6px; align-items:center; margin-top:4px;
+}
+.np-progress .time{font-size:11px; color:#5f6673}
+.np-range{
+  width:100%; -webkit-appearance:none; appearance:none;
+  height:6px; border-radius:6px; outline:none;
+  background:linear-gradient(#b8c996,#a9bc86);
+}
+.np-range::-webkit-slider-thumb{
+  -webkit-appearance:none; width:14px; height:14px; margin-top:-4px;
+  border-radius:50%; border:1px solid #98a1ad;
+  background:linear-gradient(#ffffff,#e8edf3);
+  box-shadow:0 1px 1px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.95);
+}
+
+/* Højre: søg helt ude til højre (uændret) */
+.ib-right{margin-left:auto}
+.search input{
+  height:26px; padding:0 10px; border-radius:6px; border:1px solid #c4cad4;
+  background:linear-gradient(#ffffff,#edf1f6); font-size:13px; color:#333;
+}
+
+/* Responsivt: gør pill’en lidt smallere på små skærme */
+@media (max-width:720px){
+  .np-pill{min-width: 280px; max-width: 340px;}
+}
+
+  h1{margin:8px 0 4px;font-size:clamp(22px,3vw,34px)}
+  p.lead{margin:0 0 14px;color:var(--muted)}
+
+  /* Carousel */
+  .carousel-wrap{max-width:min(1240px,94vw); margin-inline:auto;}
+  .swiper{width:100%; padding-top:26px; padding-bottom:46px;}
+  .swiper-slide{width:var(--card-w); height:var(--card-h); background:#fff; border:1px solid var(--stroke);
+    border-radius:var(--radius); overflow:hidden; position:relative; display:flex; align-items:flex-end; box-shadow:0 10px 24px rgba(0,0,0,.10)}
+  .swiper-slide img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .cover-reflect{position:absolute; left:0; right:0; bottom:-96%; transform:scaleY(-1); height:96%; overflow:hidden; opacity:.25; filter:blur(1px); mask-image:linear-gradient(to bottom, rgba(0,0,0,.45), transparent 70%);}
+  .cover-reflect img{width:100%; height:100%; object-fit:cover}
+  .slide-label{position:relative; z-index:2; width:100%; background:linear-gradient(transparent, rgba(0,0,0,.45)); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between;}
+  .slide-label .tag{font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .slide-label a{color:#fff;background:rgba(0,0,0,.35); padding:8px 12px; border-radius:999px; font-weight:700}
+  .slide-label a:hover{background:rgba(0,0,0,.5)}
+  .swiper-button-next,.swiper-button-prev{color:#3a4350; filter:drop-shadow(0 1px 1px rgba(255,255,255,.75))}
+  .swiper-pagination-bullet{background:#9aa3af;opacity:.5} .swiper-pagination-bullet-active{opacity:1;background:#4b5563}
+
+  /* Panes */
+  .panes{margin-top:8px;background:linear-gradient(#fbfcfe,#eef1f6);border:1px solid var(--stroke); border-radius:14px; box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 24px rgba(0,0,0,.08); padding:18px}
+  .pane{display:none} .pane.active{display:block}
+  .pane h2{margin:0 0 6px;font-size:clamp(18px,2.2vw,22px)} .pane p.desc{margin:0 0 14px;color:var(--muted)}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .meta span{background:#fff;border:1px solid var(--stroke);color:#3a4250;padding:6px 10px;border-radius:999px;font-weight:600}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+  .grid .g{grid-column:span 4; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#fff; border:1px solid var(--stroke); box-shadow:0 6px 14px rgba(0,0,0,.06)}
+  .grid .g img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Responsive */
+  @media (max-width:980px){
+    .app{flex-direction:column}
+    .sidebar{position:relative;width:100%;flex:auto}
+    .sb-list{display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px}
+    .sb-item{padding:8px 12px}
+    .sb-item .sb-bullet{display:none}
+  }
+  @media (max-width:980px){:root{--card-w:86vw;--card-h:56vw}.grid .g{grid-column:span 6}}
+  @media (max-width:560px){.grid .g{grid-column:span 12}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="iTunes navigation">
+    <div class="sb-header">
+      <div class="brand">LOGO</div>
+    </div>
+    <div class="sb-group">Kategorier</div>
+    <ul class="sb-list" id="nav-categories">
+      <li class="sb-item" data-key="koekken"><span class="sb-bullet"></span>Køkken</li>
+      <li class="sb-item" data-key="bad"><span class="sb-bullet"></span>Badeværelse</li>
+      <li class="sb-item" data-key="terrasse"><span class="sb-bullet"></span>Terrasse</li>
+      <li class="sb-item" data-key="facade"><span class="sb-bullet"></span>Facade</li>
+      <li class="sb-item" data-key="sovevaerelse"><span class="sb-bullet"></span>Soveværelse</li>
+      <li class="sb-item" data-key="entre"><span class="sb-bullet"></span>Entré</li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="itunes-bar" role="banner" aria-label="iTunes toolbar">
+      <div class="ib-left">
+        <div class="win-dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+        <div class="transport">
+          <button class="tb-btn" id="btnPrev" title="Forrige">◀︎</button>
+          <button class="tb-btn" id="btnPlayPause" title="Pause/Play">❚❚</button>
+          <button class="tb-btn" id="btnNext" title="Næste">▶︎</button>
+        </div>
+      </div>
+
+      <div class="nowplaying">
+        <div class="np-pill">
+          <div class="np-artist">Philip Skou</div>
+          <div class="np-song">Virksomhedsnavn</div>
+          <div class="np-progress">
+            <span class="time" id="tStart">0:00</span>
+            <input type="range" min="0" max="100" value="0" class="np-range" id="npRange"/>
+            <span class="time" id="tEnd">3:12</span>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <h1>Vælg kategori</h1>
+    <p class="lead">Swipe eller brug menuen. Indholdet herunder skifter automatisk.</p>
+
+    <!-- KARUSSEL -->
+    <div class="carousel-wrap">
+      <div class="swiper" id="coverflow">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide" data-key="koekken">
+            <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1600&auto=format&fit=crop" alt="Køkken">
+            <div class="cover-reflect"><img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1600&auto=format&fit=crop" alt=""></div>
+            <div class="slide-label"><span class="tag">Køkken</span><a href="/koekken">Se mere</a></div>
+          </div>
+          <div class="swiper-slide" data-key="bad">
+            <img src="/img/bad.jpg" alt="Badeværelse">
+            <div class="cover-reflect"><img src="/img/bad.jpg" alt=""></div>
+            <div class="slide-label"><span class="tag">Badeværelse</span><a href="/bad">Se mere</a></div>
+          </div>
+          <div class="swiper-slide" data-key="terrasse">
+            <img src="https://images.unsplash.com/photo-1501183638710-841dd1904471?q=80&w=1600&auto=format&fit=crop" alt="Terrasse">
+            <div class="cover-reflect"><img src="https://images.unsplash.com/photo-1501183638710-841dd1904471?q=80&w=1600&auto=format&fit=crop" alt=""></div>
+            <div class="slide-label"><span class="tag">Terrasse</span><a href="/terrasse">Se mere</a></div>
+          </div>
+          <div class="swiper-slide" data-key="facade">
+            <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1400&auto=format&fit=crop" alt="Facade">
+            <div class="cover-reflect"><img src="https://images.unsplash.com/photo-1503278501277-e5045774115f?q=80&w=1600&auto=format&fit=crop" alt=""></div>
+            <div class="slide-label"><span class="tag">Facade</span><a href="/facade">Se mere</a></div>
+          </div>
+          <div class="swiper-slide" data-key="sovevaerelse">
+            <img src="img/sovevaerlse.png" alt="Soveværelse">
+            <div class="cover-reflect"><img src="img/sovevaerlse.png" alt=""></div>
+            <div class="slide-label"><span class="tag">Soveværelse</span><a href="/sovevaerelse">Se mere</a></div>
+          </div>
+          <div class="swiper-slide" data-key="entre">
+            <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1600&auto=format&fit=crop" alt="Entré">
+            <div class="cover-reflect"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1600&auto=format&fit=crop" alt=""></div>
+            <div class="slide-label"><span class="tag">Entré</span><a href="/entre">Se mere</a></div>
+          </div>
+        </div>
+        <div class="swiper-button-prev" aria-label="Forrige"></div>
+        <div class="swiper-button-next" aria-label="Næste"></div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+
+    <!-- PANES -->
+    <div class="panes" id="panes">
+      <section class="pane" data-key="koekken">
+        <h2>Køkken – cases og detaljer</h2>
+        <p class="desc">Skræddersyede løsninger med fokus på funktion, materialer og finish. Vi hjælper fra idé til montering.</p>
+        <div class="meta"><span>Snedker</span><span>Inventar</span><span>El/VVS</span></div>
+        <div class="grid">
+          <div class="g"><img src="img/køkken_hvid.jpg" alt=""></div>
+          <div class="g"><img src="img/Win-037-Green-kitchen.jpg" alt=""></div>
+          <div class="g"><img src="/img/Køkken_trae.jpg" alt=""></div>
+        </div>
+      </section>
+
+      <section class="pane" data-key="bad">
+        <h2>Badeværelse – inspiration</h2>
+        <p class="desc">Vådrum der holder – flotte flader, sikre løsninger og smarte detaljer til daglig brug.</p>
+        <div class="meta"><span>Fliser</span><span>Armatur</span><span>Vådrum</span></div>
+        <div class="grid">
+          <div class="g"><img src="/img/style-bathroom-accessories-8.webp" alt=""></div>
+          <div class="g"><img src="/img/2024-geberit-selnova-bathroom-16-9.jpg" alt=""></div>
+          <div class="g"><img src="/img/ugc-content_alpenbluete_ambiance_16x9.jpg" alt=""></div>
+        </div>
+      </section>
+
+      <section class="pane" data-key="terrasse">
+        <h2>Terrasser – træ og komposit</h2>
+        <p class="desc">Holdbare udemiljøer med fokus på læ, lys og nem vedligehold. Perfekt til sommersamvær.</p>
+        <div class="meta"><span>Udendørs</span><span>Belægning</span><span>Belysning</span></div>
+        <div class="grid">
+          <div class="g"><img src="/img/terasse1.jfif" alt=""></div>
+          <div class="g"><img src="/img/terasse2.jfif" alt=""></div>
+          <div class="g"><img src="/img/238-0272.jpg" alt=""></div>
+        </div>
+      </section>
+
+      <section class="pane" data-key="facade">
+        <h2>Facaderenovering – før/efter</h2>
+        <p class="desc">Energi og æstetik hånd i hånd. Vi moderniserer facader med respekt for husets udtryk.</p>
+        <div class="meta"><span>Puds</span><span>Isolering</span><span>Vinduer</span></div>
+        <div class="grid">
+          <div class="g"><img src="/img/6073246e0321c93828e60f93_View4-kopi.jpg" alt=""></div>
+          <div class="g"><img src="/img/husfacade-makeover.jpg" alt=""></div>
+          <div class="g"><img src="/img/csm_traehus_1_66b5030519.jpg" alt=""></div>
+        </div>
+      </section>
+
+      <section class="pane" data-key="sovevaerelse">
+        <h2>Soveværelse – ro og komfort</h2>
+        <p class="desc">Bløde materialer, akustik og lysdesign skaber et afslappende rum med høj kvalitet.</p>
+        <div class="meta"><span>Akustik</span><span>Belysning</span><span>Snedker</span></div>
+        <div class="grid">
+          <div class="g"><img src="/img/6744656d6518446312645c38_hybel-udstillingshus-bjergegaardsvej-17-33.jpeg" alt=""></div>
+          <div class="g"><img src="/img/ilva_sovevaerelse_fb-nJTIXrZ-UAouX8bNUU6Gew.jpg" alt=""></div>
+          <div class="g"><img src="/img/6744656f4f3127755d87f8b3_hybel-galleri-1659445467_2143_32.webp" alt=""></div>
+        </div>
+      </section>
+
+      <section class="pane" data-key="entre">
+        <h2>Entré – første indtryk</h2>
+        <p class="desc">Praktiske løsninger med stil: opbevaring, belysning og slidstærke materialer.</p>
+        <div class="meta"><span>Garderobe</span><span>Fliser</span><span>Belysning</span></div>
+        <div class="grid">
+          <div class="g"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1400&auto=format&fit=crop" alt=""></div>
+          <div class="g"><img src="https://images.unsplash.com/photo-1501045661006-fcebe0257c3f?q=80&w=1400&auto=format&fit=crop" alt=""></div>
+          <div class="g"><img src="https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1400&auto=format&fit=crop" alt=""></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+  // Init Swiper
+  const swiper = new Swiper('#coverflow', {
+    effect:'coverflow', grabCursor:true, centeredSlides:true, slidesPerView:'auto', loop:true,
+    coverflowEffect:{ rotate:35, stretch:0, depth:180, modifier:1.2, slideShadows:true },
+    keyboard:{ enabled:true }, mousewheel:{ forceToAxis:true },
+    navigation:{ nextEl:'.swiper-button-next', prevEl:'.swiper-button-prev' },
+    pagination:{ el:'.swiper-pagination', clickable:true },
+    breakpoints:{ 0:{ spaceBetween:16 }, 768:{ spaceBetween:24 } }
+  });
+
+  // Byg stabil mapping: key -> realIndex (ignorer duplikater)
+  const keyToIndex = {};
+  [...swiper.slides].forEach(slide => {
+    const key = slide.dataset.key;
+    const real = parseInt(slide.getAttribute('data-swiper-slide-index'), 10);
+    if (key && !Number.isNaN(real) && !(key in keyToIndex)) {
+      keyToIndex[key] = real;
+    }
+  });
+
+  // Panes sync + aktiv markering i sidebaren
+  const panes = document.querySelectorAll('.pane');
+  const sbItems = document.querySelectorAll('.sb-item');
+
+  function activatePane(key){
+    panes.forEach(p => p.classList.toggle('active', p.dataset.key === key));
+    sbItems.forEach(el => el.classList.toggle('active', el.dataset.key === key));
+  }
+
+  function getActiveKey(){
+    const s = swiper.slides[swiper.activeIndex];
+    return s ? s.dataset.key : null;
+  }
+
+  // Første sync
+  const initialKey = getActiveKey();
+  if (initialKey) activatePane(initialKey);
+
+  // Sync ved slide-change
+  swiper.on('slideChange', () => {
+    const k = getActiveKey();
+    if (k) activatePane(k);
+  });
+
+  // Sidebar klik: brug realIndex
+  sbItems.forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const key = el.dataset.key;
+      const real = keyToIndex[key];
+      if (real !== undefined) {
+        swiper.slideToLoop(real);
+        activatePane(key);
+      }
+      if (window.innerWidth < 980) {
+        document.querySelector('.main').scrollIntoView({behavior:'smooth'});
+      }
+    });
+  });
+
+  // Topbar transport (kosmetisk)
+  const range = document.getElementById('npRange');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPlayPause = document.getElementById('btnPlayPause');
+
+  let playing = true, progress = 0, timer = null;
+  const DURATION_MS = 192000, STEP_MS = 100;
+
+  function tick(){ if(!playing) return; progress += (STEP_MS/DURATION_MS)*100; if(progress>=100) progress=0; range.value = progress; }
+  function start(){ stop(); timer = setInterval(tick, STEP_MS); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function togglePlay(){ playing = !playing; btnPlayPause.textContent = playing ? '❚❚' : '▶'; }
+
+  btnPrev.addEventListener('click', ()=> swiper.slidePrev());
+  btnNext.addEventListener('click', ()=> swiper.slideNext());
+  btnPlayPause.addEventListener('click', ()=> togglePlay());
+  range.addEventListener('input', e => { progress = +e.target.value; });
+  start();
+
+  // Søg: Enter -> hop til matchende kategori (brug mapping)
+  const search = document.getElementById('searchInput');
+  const keyMap = [
+    {key:'koekken', labels:['køkken','koekken','kitchen']},
+    {key:'bad', labels:['bad','bade','badeværelse','badevaerelse']},
+    {key:'terrasse', labels:['terrasse','altan','have']},
+    {key:'facade', labels:['facade','mur','væg','vaeg']},
+    {key:'sovevaerelse', labels:['sove','soveværelse','sovevaerelse','bedroom']},
+    {key:'entre', labels:['entré','entre','gang','hall']}
+  ];
+
+  function slideToKey(key){
+    const real = keyToIndex[key];
+    if (real !== undefined) {
+      swiper.slideToLoop(real);
+      activatePane(key);
+    }
+  }
+
+  if (search) {
+    search.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        const q = search.value.trim().toLowerCase();
+        if(!q) return;
+        let found = keyMap.find(k => k.labels.some(lbl => q.includes(lbl)));
+        if(!found){
+          const slides = [...document.querySelectorAll('.swiper-slide .tag')];
+          const hit = slides.find(s => s.textContent.trim().toLowerCase().includes(q));
+          if(hit){ found = {key: hit.closest('.swiper-slide').dataset.key}; }
+        }
+        if(found) slideToKey(found.key);
+      }
+    });
+  }
+</script>
+</body>
+</html>
